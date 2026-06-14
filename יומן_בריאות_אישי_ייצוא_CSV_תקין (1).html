@@ -1,0 +1,674 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>יומן בריאות אישי</title>
+  <style>
+    :root{
+      --blue:#004aad;
+      --blue2:#0066ff;
+      --red:#ef3340;
+      --red2:#ff5a5f;
+      --text:#08265a;
+      --muted:#50627d;
+      --bg:#f7fbff;
+      --card:#ffffff;
+      --line:#e3ebf6;
+      --shadow:0 10px 28px rgba(5,37,89,.10);
+      --soft-red:#fff1f2;
+      --soft-blue:#eef5ff;
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;
+      background:#fff;
+      color:var(--text);
+      line-height:1.5;
+      min-height:100vh;
+    }
+    main{
+      max-width:980px;
+      margin:0 auto 96px;
+      padding:16px 14px 0;
+    }
+    .topbar{
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      margin:8px 0 22px;
+    }
+    .top-icons{display:flex;gap:16px;align-items:center}
+    .tiny-icon{
+      position:relative;
+      font-size:30px;
+      color:var(--blue);
+      line-height:1;
+    }
+    .badge{
+      position:absolute;
+      top:-8px;
+      right:-8px;
+      background:var(--red);
+      color:#fff;
+      border-radius:999px;
+      font-size:13px;
+      min-width:22px;
+      height:22px;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      border:2px solid #fff;
+      font-weight:900;
+    }
+    .title{
+      display:flex;
+      align-items:center;
+      gap:12px;
+      font-weight:950;
+      font-size:2.15rem;
+      letter-spacing:-.5px;
+    }
+    .title .blue{color:var(--blue)}
+    .title .red{color:var(--red)}
+    .heart-logo{
+      width:56px;height:56px;border-radius:18px;
+      display:flex;align-items:center;justify-content:center;
+      background:linear-gradient(135deg,var(--red),#ff7373);
+      color:#fff;font-size:34px;
+      box-shadow:0 12px 20px rgba(239,51,64,.20);
+    }
+
+    .quick-actions{
+      display:grid;
+      grid-template-columns:repeat(5,1fr);
+      gap:14px;
+      margin-bottom:24px;
+    }
+    .quick-card{
+      border:1px solid var(--line);
+      border-radius:20px;
+      min-height:112px;
+      background:#fff;
+      box-shadow:var(--shadow);
+      display:flex;
+      flex-direction:column;
+      align-items:center;
+      justify-content:center;
+      gap:10px;
+      cursor:pointer;
+      transition:.18s ease;
+    }
+    .quick-card:nth-child(odd){background:linear-gradient(180deg,#fff,#fff3f4)}
+    .quick-card:nth-child(even){background:linear-gradient(180deg,#fff,#f0f6ff)}
+    .quick-card:hover{transform:translateY(-2px)}
+    .quick-ico{
+      width:50px;height:50px;border-radius:16px;
+      display:flex;align-items:center;justify-content:center;
+      font-size:31px;font-weight:900;
+      filter:drop-shadow(0 6px 9px rgba(0,0,0,.09));
+    }
+    .quick-card.red .quick-ico{color:var(--red)}
+    .quick-card.blue .quick-ico{color:var(--blue)}
+    .quick-label{
+      font-weight:900;
+      font-size:.94rem;
+      color:var(--text);
+      text-align:center;
+    }
+    .quick-label.red{color:var(--red)}
+    .quick-label.blue{color:var(--blue)}
+
+    .panel{
+      background:#fff;
+      border:1px solid var(--line);
+      border-radius:24px;
+      padding:18px;
+      margin-bottom:18px;
+      box-shadow:var(--shadow);
+    }
+    .panel-head{
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      margin-bottom:16px;
+      gap:12px;
+    }
+    .panel-title{
+      display:flex;
+      align-items:center;
+      gap:10px;
+      font-size:1.45rem;
+      font-weight:950;
+      color:var(--blue);
+    }
+    .panel-title .head-icon{font-size:28px}
+    .show-all{
+      color:var(--blue);
+      font-weight:900;
+      display:flex;
+      align-items:center;
+      gap:6px;
+      cursor:pointer;
+      white-space:nowrap;
+    }
+
+    .summary-grid{
+      display:grid;
+      grid-template-columns:repeat(5,1fr);
+      gap:12px;
+    }
+    .metric{
+      min-height:138px;
+      border:1px solid var(--line);
+      border-radius:18px;
+      background:linear-gradient(180deg,#fff,#fbfdff);
+      box-shadow:0 5px 14px rgba(5,37,89,.05);
+      display:flex;
+      flex-direction:column;
+      align-items:center;
+      justify-content:center;
+      gap:5px;
+      text-align:center;
+      padding:10px;
+    }
+    .metric-icon{
+      font-size:38px;
+      margin-bottom:3px;
+    }
+    .metric-icon.red,.value.red{color:var(--red)}
+    .metric-icon.blue,.value.blue{color:var(--blue)}
+    .metric-label{font-weight:900;color:var(--text)}
+    .value{
+      font-size:2.15rem;
+      line-height:1;
+      font-weight:950;
+      letter-spacing:-.5px;
+    }
+    .unit{font-size:.9rem;color:var(--muted)}
+
+    .recent-list{display:flex;flex-direction:column;gap:10px}
+    .recent-row{
+      display:grid;
+      grid-template-columns:96px 1fr 140px 58px;
+      align-items:center;
+      gap:12px;
+      min-height:72px;
+      border:1px solid var(--line);
+      border-radius:15px;
+      background:#fff;
+      box-shadow:0 5px 12px rgba(5,37,89,.05);
+      padding:9px 12px;
+    }
+    .row-time{color:#28446d;font-size:.95rem;line-height:1.25}
+    .row-value{text-align:center;font-weight:950;font-size:1.45rem}
+    .row-sub{display:block;font-weight:500;font-size:.78rem;color:var(--muted);margin-top:2px}
+    .row-type{font-weight:900;color:var(--blue);text-align:right}
+    .row-icon{
+      width:46px;height:46px;border-radius:13px;
+      display:flex;align-items:center;justify-content:center;
+      background:var(--soft-blue);font-size:26px;color:var(--blue);
+    }
+    .row-icon.red{background:var(--soft-red);color:var(--red)}
+    .row-value.red{color:var(--red)}
+    .row-value.blue{color:var(--blue)}
+
+    .charts-preview{
+      display:grid;
+      grid-template-columns:repeat(5,1fr);
+      gap:14px;
+    }
+    .mini-chart{
+      border:1px solid var(--line);
+      border-radius:18px;
+      min-height:150px;
+      background:#fff;
+      box-shadow:0 5px 14px rgba(5,37,89,.05);
+      padding:12px;
+      text-align:center;
+      cursor:pointer;
+    }
+    .mini-title{font-weight:900;color:var(--blue);margin-bottom:6px}
+    .mini-canvas{height:92px;width:100%;border:0;background:linear-gradient(180deg,#fff,#f7fbff);border-radius:10px}
+    .mini-range{font-size:.86rem;color:var(--muted);margin-top:4px}
+
+    .section{display:none}
+    .section.active{display:block}
+    .form-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+    label{display:block;font-weight:900;color:var(--text);margin:10px 0 4px}
+    input,select,textarea{
+      width:100%;
+      padding:13px 14px;
+      border:1px solid var(--line);
+      border-radius:15px;
+      font-size:1rem;
+      color:var(--text);
+      outline:none;
+      background:#fff;
+    }
+    input:focus,select:focus,textarea:focus{border-color:var(--blue2);box-shadow:0 0 0 4px rgba(0,102,255,.10)}
+    textarea{min-height:74px;resize:vertical}
+    .save-btn{
+      width:100%;
+      margin-top:14px;
+      border:0;
+      border-radius:18px;
+      padding:14px;
+      color:#fff;
+      background:linear-gradient(135deg,var(--red),var(--blue));
+      font-size:1.08rem;
+      font-weight:950;
+      box-shadow:0 10px 24px rgba(239,51,64,.22);
+      cursor:pointer;
+    }
+
+    .chart-toolbar{
+      display:grid;
+      grid-template-columns:1fr 1fr;
+      gap:12px;
+      margin-bottom:14px;
+    }
+    canvas.big-chart{
+      width:100%;
+      height:380px;
+      border:1px solid var(--line);
+      border-radius:18px;
+      background:#fff;
+      margin-top:8px;
+    }
+    .legend{display:flex;flex-wrap:wrap;gap:10px;margin-top:10px;color:var(--muted);font-size:.9rem}
+    .dot{width:10px;height:10px;border-radius:50%;display:inline-block;margin-left:5px}
+    .history-item{
+      border:1px solid var(--line);
+      border-radius:16px;
+      background:#fff;
+      padding:12px;
+      margin-bottom:10px;
+      display:flex;
+      justify-content:space-between;
+      gap:10px;
+      align-items:center;
+      box-shadow:0 5px 12px rgba(5,37,89,.05);
+    }
+    .delete-btn{
+      border:0;border-radius:12px;background:#fff1f2;color:var(--red);
+      padding:8px 10px;font-weight:900;cursor:pointer;
+    }
+    .bottom-nav{
+      position:fixed;
+      bottom:0;
+      left:0;
+      right:0;
+      background:#fff;
+      border-top:1px solid var(--line);
+      box-shadow:0 -8px 24px rgba(5,37,89,.08);
+      z-index:50;
+    }
+    .bottom-inner{
+      max-width:980px;
+      margin:0 auto;
+      display:grid;
+      grid-template-columns:repeat(5,1fr);
+      align-items:end;
+      padding:9px 10px 8px;
+      gap:6px;
+    }
+    .bottom-btn{
+      border:0;
+      background:transparent;
+      color:var(--blue);
+      font-weight:900;
+      font-size:.84rem;
+      cursor:pointer;
+      display:flex;
+      flex-direction:column;
+      align-items:center;
+      gap:2px;
+    }
+    .bottom-btn .bicon{font-size:31px;line-height:1}
+    .bottom-add .bicon{
+      width:58px;height:58px;border-radius:50%;
+      background:linear-gradient(135deg,var(--red),#ff7373);
+      color:#fff;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      font-size:42px;
+      box-shadow:0 10px 22px rgba(239,51,64,.27);
+      margin-top:-26px;
+    }
+    .privacy-note{
+      text-align:center;
+      color:var(--muted);
+      font-size:.82rem;
+      margin:16px 0;
+    }
+    @media(max-width:760px){
+      main{padding:12px 10px 0}
+      .title{font-size:1.65rem}
+      .heart-logo{width:48px;height:48px;font-size:30px}
+      .quick-actions{
+        grid-template-columns:repeat(5,1fr);
+        gap:8px;
+        overflow:visible;
+        padding-bottom:0;
+      }
+      .quick-card{
+        min-height:96px;
+        border-radius:16px;
+        padding:8px 4px;
+      }
+      .quick-ico{
+        width:42px;
+        height:42px;
+        font-size:26px;
+        border-radius:14px;
+      }
+      .quick-label{
+        font-size:.78rem;
+        line-height:1.15;
+      }
+      .summary-grid{
+        grid-template-columns:repeat(5,1fr);
+        gap:8px;
+        overflow:visible;
+        padding-bottom:0;
+      }
+      .metric{
+        min-height:116px;
+        padding:8px 4px;
+        border-radius:16px;
+      }
+      .metric-icon{font-size:28px}
+      .metric-label{font-size:.78rem}
+      .value{font-size:1.55rem}
+      .unit{font-size:.78rem}
+      .charts-preview{
+        grid-template-columns:repeat(5,1fr);
+        gap:8px;
+        overflow:visible;
+        padding-bottom:0;
+      }
+      .mini-chart{
+        min-height:120px;
+        padding:8px 4px;
+        border-radius:15px;
+      }
+      .mini-title{font-size:.78rem}
+      .mini-canvas{height:78px}
+      .mini-range{font-size:.72rem}
+      .recent-row{grid-template-columns:76px 1fr 94px 48px}
+      .row-value{font-size:1.42rem}
+      .row-type{font-size:.92rem}
+      .panel{padding:14px}
+      .form-grid,.chart-toolbar{grid-template-columns:1fr}
+      canvas.big-chart{height:420px}
+    }
+    @media(max-width:460px){
+      .title{font-size:1.34rem}
+      .tiny-icon{font-size:24px}
+      .top-icons{gap:10px}
+      .quick-actions{
+        grid-template-columns:repeat(5,1fr);
+        gap:7px;
+      }
+      .quick-card{
+        min-height:88px;
+        padding:7px 3px;
+      }
+      .quick-ico{
+        width:36px;
+        height:36px;
+        font-size:22px;
+      }
+      .quick-label{
+        font-size:.68rem;
+        line-height:1.12;
+      }
+      .panel-title{font-size:1.18rem}
+      .summary-grid{
+        grid-template-columns:repeat(2,1fr);
+        gap:9px;
+      }
+      .metric{
+        min-height:112px;
+      }
+      .metric-icon{font-size:30px}
+      .metric-label{font-size:.86rem}
+      .value{font-size:1.8rem}
+      .charts-preview{
+        grid-template-columns:repeat(2,1fr);
+        gap:9px;
+      }
+      .mini-title{font-size:.9rem}
+      .mini-canvas{height:92px}
+      .recent-row{
+        grid-template-columns:68px 1fr 76px 42px;
+        gap:8px;
+        padding:9px 8px;
+      }
+      .row-icon{width:40px;height:40px;font-size:22px}
+      .row-time{font-size:.86rem}
+      .row-value{font-size:1.32rem}
+      canvas.big-chart{height:440px}
+    }
+  </style>
+</head>
+<body>
+<main>
+  <div class="topbar">
+    <div class="top-icons">
+      <div class="tiny-icon">🔔<span class="badge">3</span></div>
+      <div class="tiny-icon">💬</div>
+    </div>
+    <div class="title"><span class="heart-logo">♥</span><span class="blue">יומן בריאות</span> <span class="red">אישי</span></div>
+  </div>
+
+  <div class="quick-actions">
+    <div class="quick-card red" onclick="openForm('sportFormSection')"><div class="quick-ico">🏃</div><div class="quick-label">פעילות גופנית</div></div>
+    <div class="quick-card blue" onclick="openForm('weightFormSection')"><div class="quick-ico">⚖️</div><div class="quick-label blue">משקל</div></div>
+    <div class="quick-card red" onclick="openForm('bpFormSection')"><div class="quick-ico">❤️</div><div class="quick-label">לחץ דם</div></div>
+    <div class="quick-card blue" onclick="openForm('sugarFormSection')"><div class="quick-ico">💧</div><div class="quick-label blue">סוכר</div></div>
+    <div class="quick-card red" onclick="openForm('a1cFormSection')"><div class="quick-ico">🩸</div><div class="quick-label red">HbA1c</div></div>
+  </div>
+
+  <section id="homeSection" class="section active">
+    <div class="panel">
+      <div class="panel-head">
+        <div class="panel-title"><span class="head-icon">📅</span>היום - סיכום מהיר</div>
+        <div class="show-all" onclick="showSection('historySection')">הצג הכל ‹</div>
+      </div>
+      <div class="summary-grid">
+        <div class="metric"><div class="metric-icon red">🏃</div><div class="metric-label">פעילות גופנית</div><div class="value red" id="sumSport">—</div><div class="unit">דקות</div></div>
+        <div class="metric"><div class="metric-icon blue">⚖️</div><div class="metric-label">משקל</div><div class="value blue" id="sumWeight">—</div><div class="unit">ק״ג</div></div>
+        <div class="metric"><div class="metric-icon red">❤️</div><div class="metric-label">לחץ דם</div><div class="value red" id="sumBP">—</div><div class="unit">אחרון</div></div>
+        <div class="metric"><div class="metric-icon blue">💧</div><div class="metric-label">סוכר</div><div class="value blue" id="sumSugar">—</div><div class="unit">ממוצע</div></div>
+        <div class="metric"><div class="metric-icon red">🩸</div><div class="metric-label">HbA1c</div><div class="value red" id="sumA1c">—</div><div class="unit">אחרון</div></div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-head">
+        <div class="panel-title"><span class="head-icon">🕘</span>המדידות האחרונות</div>
+        <div class="show-all" onclick="showSection('historySection')">הצג הכל ‹</div>
+      </div>
+      <div id="recentList" class="recent-list"></div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-head">
+        <div class="panel-title"><span class="head-icon">📈</span>גרפים ומגמות</div>
+        <div class="show-all" onclick="showSection('chartsSection')">הצג הכל ‹</div>
+      </div>
+      <div class="charts-preview">
+        <div class="mini-chart" onclick="showSection('chartsSection')"><div class="mini-title">סוכר</div><canvas id="miniSugar" class="mini-canvas" width="160" height="80"></canvas><div class="mini-range">7 ימים</div></div>
+        <div class="mini-chart" onclick="showSection('chartsSection')"><div class="mini-title">לחץ דם</div><canvas id="miniBP" class="mini-canvas" width="160" height="80"></canvas><div class="mini-range">7 ימים</div></div>
+        <div class="mini-chart" onclick="showSection('chartsSection')"><div class="mini-title">משקל</div><canvas id="miniWeight" class="mini-canvas" width="160" height="80"></canvas><div class="mini-range">30 ימים</div></div>
+        <div class="mini-chart" onclick="showSection('chartsSection')"><div class="mini-title">פעילות גופנית</div><canvas id="miniSport" class="mini-canvas" width="160" height="80"></canvas><div class="mini-range">7 ימים</div></div>
+        <div class="mini-chart" onclick="showSection('chartsSection')"><div class="mini-title">HbA1c</div><canvas id="miniA1c" class="mini-canvas" width="160" height="80"></canvas><div class="mini-range">90 ימים</div></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="chartsSection" class="section">
+    <div class="panel">
+      <div class="panel-head"><div class="panel-title"><span class="head-icon">📈</span>גרפים ומגמות</div><div class="show-all" onclick="showSection('homeSection')">חזור ‹</div></div>
+      <div class="chart-toolbar">
+        <div><label>טווח להצגה</label><select id="rangeSelect" onchange="render()"><option value="7">7 ימים</option><option value="14">14 ימים</option><option value="30" selected>30 ימים</option><option value="90">90 ימים</option><option value="all">הכול</option></select></div>
+        <div><label>סוג תצוגה</label><select id="chartMode" onchange="render()"><option value="line">קו</option><option value="bars">עמודות</option></select></div>
+      </div>
+    </div>
+    <div class="panel"><div class="panel-title">💧 סוכר לפי תאריך</div><canvas id="sugarChart" class="big-chart" width="900" height="320"></canvas></div>
+    <div class="panel"><div class="panel-title">❤️ לחץ דם לפי תאריך</div><canvas id="bpChart" class="big-chart" width="900" height="320"></canvas><div class="legend"><span><span class="dot" style="background:#ef3340"></span>סיסטולי</span><span><span class="dot" style="background:#004aad"></span>דיאסטולי</span><span><span class="dot" style="background:#ff9f1c"></span>דופק</span></div></div>
+    <div class="panel"><div class="panel-title">⚖️ משקל לפי תאריך</div><canvas id="weightChart" class="big-chart" width="900" height="320"></canvas></div>
+    <div class="panel"><div class="panel-title">🏃 פעילות לפי סוג ותאריך</div><canvas id="sportChart" class="big-chart" width="900" height="340"></canvas><div class="legend" id="sportLegend"></div></div>
+    <div class="panel"><div class="panel-title">🩸 HbA1c לפי תאריך</div><canvas id="a1cChart" class="big-chart" width="900" height="320"></canvas></div>
+    <div class="panel"><div class="panel-title">📊 גרף משולב</div><canvas id="combinedChart" class="big-chart" width="900" height="340"></canvas><div class="legend" id="combinedLegend"></div></div>
+  </section>
+
+  <section id="sugarFormSection" class="section"><div class="panel"><div class="panel-head"><div class="panel-title">💧 הוספת סוכר</div><div class="show-all" onclick="showSection('homeSection')">חזור ‹</div></div><form id="sugarForm"><div class="form-grid"><div><label>תאריך</label><input type="date" name="date" required></div><div><label>שעה</label><input type="time" name="time" required></div></div><label>ערך סוכר</label><input type="number" name="value" min="20" max="600" placeholder="לדוגמה: 115" required><label>מצב</label><select name="context"><option>בצום</option><option>לפני אוכל</option><option>שעה אחרי אוכל</option><option>שעתיים אחרי אוכל</option><option>אחרי פעילות</option><option>לפני שינה</option></select><label>הערה</label><textarea name="note"></textarea><button class="save-btn">שמירה</button></form></div></section>
+
+  <section id="bpFormSection" class="section"><div class="panel"><div class="panel-head"><div class="panel-title">❤️ הוספת לחץ דם</div><div class="show-all" onclick="showSection('homeSection')">חזור ‹</div></div><form id="bpForm"><div class="form-grid"><div><label>תאריך</label><input type="date" name="date" required></div><div><label>שעה</label><input type="time" name="time" required></div></div><div class="form-grid"><div><label>סיסטולי</label><input type="number" name="sys" placeholder="128" required></div><div><label>דיאסטולי</label><input type="number" name="dia" placeholder="78" required></div></div><label>דופק</label><input type="number" name="pulse" placeholder="68"><label>הערה</label><textarea name="note"></textarea><button class="save-btn">שמירה</button></form></div></section>
+
+  <section id="weightFormSection" class="section"><div class="panel"><div class="panel-head"><div class="panel-title">⚖️ הוספת משקל</div><div class="show-all" onclick="showSection('homeSection')">חזור ‹</div></div><form id="weightForm"><div class="form-grid"><div><label>תאריך</label><input type="date" name="date" required></div><div><label>שעה</label><input type="time" name="time" required></div></div><label>משקל בק״ג</label><input type="number" name="value" step="0.1" placeholder="78.4" required><label>הערה</label><textarea name="note"></textarea><button class="save-btn">שמירה</button></form></div></section>
+
+  <section id="sportFormSection" class="section"><div class="panel"><div class="panel-head"><div class="panel-title">🏃 הוספת פעילות</div><div class="show-all" onclick="showSection('homeSection')">חזור ‹</div></div><form id="sportForm"><div class="form-grid"><div><label>תאריך</label><input type="date" name="date" required></div><div><label>שעה</label><input type="time" name="time" required></div></div><label>סוג פעילות</label><select name="type"><option>הליכה</option><option>עליית מדרגות</option><option>אופניים</option><option>חדר כושר</option><option>תרגילי כוח בבית</option><option>שחייה</option><option>אחר</option></select><label>משך בדקות</label><input type="number" name="minutes" placeholder="45" required><label>הערה</label><textarea name="note"></textarea><button class="save-btn">שמירה</button></form></div></section>
+
+  <section id="a1cFormSection" class="section"><div class="panel"><div class="panel-head"><div class="panel-title">🩸 הוספת HbA1c</div><div class="show-all" onclick="showSection('homeSection')">חזור ‹</div></div><form id="a1cForm"><div class="form-grid"><div><label>תאריך</label><input type="date" name="date" required></div><div><label>שעה</label><input type="time" name="time" required></div></div><label>ערך HbA1c באחוזים</label><input type="number" name="value" step="0.1" placeholder="6.4" required><label>הערה</label><textarea name="note"></textarea><button class="save-btn">שמירה</button></form></div></section>
+
+  <section id="historySection" class="section">
+    <div class="panel"><div class="panel-head"><div class="panel-title">📋 כל המדידות</div><div class="show-all" onclick="showSection('homeSection')">חזור ‹</div></div><div id="historyList"></div></div>
+    <div class="panel"><button class="save-btn" onclick="exportData()">ייצוא נתונים לקובץ</button><button class="delete-btn" style="width:100%;margin-top:10px;padding:13px" onclick="clearAll()">מחיקת כל הנתונים</button></div>
+  </section>
+
+  <div class="privacy-note">🔒 הנתונים נשמרים במכשיר שלך בלבד</div>
+</main>
+
+<nav class="bottom-nav">
+  <div class="bottom-inner">
+    <button class="bottom-btn" onclick="showSection('historySection')"><span class="bicon">•••</span><span>עוד</span></button>
+    <button class="bottom-btn" onclick="showSection('chartsSection')"><span class="bicon">◔</span><span>גרפים</span></button>
+    <button class="bottom-btn bottom-add" onclick="showSection('sugarFormSection')"><span class="bicon">＋</span><span>הוספת מדידה</span></button>
+    <button class="bottom-btn" onclick="showSection('historySection')"><span class="bicon">▣</span><span>יומן</span></button>
+    <button class="bottom-btn" onclick="showSection('homeSection')"><span class="bicon">⌂</span><span>דף הבית</span></button>
+  </div>
+</nav>
+
+<script>
+const KEY='healthDiaryStyledAppV1';
+const OLD=['healthDiaryHebrewV3','healthDiaryHebrewV2','healthDiaryHebrewV1'];
+let data=JSON.parse(localStorage.getItem(KEY)||OLD.map(k=>localStorage.getItem(k)).find(Boolean)||'{"sugar":[],"bp":[],"weight":[],"sport":[],"a1c":[]}');
+if(!data.a1c)data.a1c=[];
+const sportColors={'הליכה':'#ef3340','עליית מדרגות':'#ff9f1c','אופניים':'#004aad','חדר כושר':'#7b2cff','תרגילי כוח בבית':'#d62828','שחייה':'#00a6fb','אחר':'#50627d'};
+function save(){localStorage.setItem(KEY,JSON.stringify(data));render()}
+function today(){return new Date().toISOString().slice(0,10)}
+function now(){let d=new Date();return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')}
+function defaults(){document.querySelectorAll('input[type=date]').forEach(i=>{if(!i.value)i.value=today()});document.querySelectorAll('input[type=time]').forEach(i=>{if(!i.value)i.value=now()})}
+function uuid(){return crypto&&crypto.randomUUID?crypto.randomUUID():String(Date.now()+Math.random())}
+function showSection(id){document.querySelectorAll('.section').forEach(s=>s.classList.remove('active'));document.getElementById(id).classList.add('active');window.scrollTo({top:0,behavior:'smooth'});render()}
+function openForm(id){showSection(id)}
+function fobj(form){return Object.fromEntries(new FormData(form).entries())}
+document.getElementById('sugarForm').onsubmit=e=>{e.preventDefault();let o=fobj(e.target);data.sugar.push({id:uuid(),date:o.date,time:o.time,value:+o.value,context:o.context,note:o.note});e.target.reset();defaults();save();showSection('homeSection')};
+document.getElementById('bpForm').onsubmit=e=>{e.preventDefault();let o=fobj(e.target);data.bp.push({id:uuid(),date:o.date,time:o.time,sys:+o.sys,dia:+o.dia,pulse:o.pulse?+o.pulse:null,note:o.note});e.target.reset();defaults();save();showSection('homeSection')};
+document.getElementById('weightForm').onsubmit=e=>{e.preventDefault();let o=fobj(e.target);data.weight.push({id:uuid(),date:o.date,time:o.time,value:+o.value,note:o.note});e.target.reset();defaults();save();showSection('homeSection')};
+document.getElementById('sportForm').onsubmit=e=>{e.preventDefault();let o=fobj(e.target);data.sport.push({id:uuid(),date:o.date,time:o.time,type:o.type,minutes:+o.minutes,note:o.note});e.target.reset();defaults();save();showSection('homeSection')};
+document.getElementById('a1cForm').onsubmit=e=>{e.preventDefault();let o=fobj(e.target);data.a1c.push({id:uuid(),date:o.date,time:o.time,value:+o.value,note:o.note});e.target.reset();defaults();save();showSection('homeSection')};
+function avg(a,fn){return a.length?a.reduce((s,x)=>s+fn(x),0)/a.length:null}
+function latest(arr){return [...arr].sort((a,b)=>(b.date+b.time).localeCompare(a.date+a.time))[0]}
+function render(){
+ let t=today(), st=data.sport.filter(x=>x.date===t).reduce((s,x)=>s+x.minutes,0);
+ document.getElementById('sumSport').textContent=st||'—';
+ let w=latest(data.weight);document.getElementById('sumWeight').textContent=w?w.value:'—';
+ let bp=latest(data.bp);document.getElementById('sumBP').textContent=bp?bp.sys+'/'+bp.dia:'—';
+ let sg=data.sugar.filter(x=>x.date===t), av=avg(sg,x=>x.value);document.getElementById('sumSugar').textContent=av?Math.round(av):'—';
+ let a=latest(data.a1c);document.getElementById('sumA1c').textContent=a?a.value+'%':'—';
+ recent();history();drawAll();
+}
+function recent(){
+ let items=[...data.sugar.map(x=>({...x,k:'sugar'})),...data.bp.map(x=>({...x,k:'bp'})),...data.weight.map(x=>({...x,k:'weight'})),...data.sport.map(x=>({...x,k:'sport'})),...data.a1c.map(x=>({...x,k:'a1c'}))]
+ .sort((a,b)=>(b.date+b.time).localeCompare(a.date+a.time)).slice(0,4);
+ let html=items.map(x=>{
+  let type='',val='',sub='',ico='',red=false;
+  if(x.k==='sugar'){type='סוכר';val=x.value;sub=x.context||'';ico='💧'}
+  if(x.k==='bp'){type='לחץ דם';val=x.sys+'/'+x.dia;sub=x.pulse?'דופק '+x.pulse:'';ico='❤️';red=true}
+  if(x.k==='weight'){type='משקל';val=x.value;sub='ק״ג';ico='⚖️'}
+  if(x.k==='sport'){type='פעילות גופנית';val=x.minutes+':00';sub=x.type;ico='🏃';red=true}
+  if(x.k==='a1c'){type='HbA1c';val=x.value+'%';sub='אחרון';ico='🩸';red=true}
+  return `<div class="recent-row"><div class="row-time">${x.time}<br>${x.date}</div><div class="row-value ${red?'red':'blue'}">${val}<span class="row-sub">${sub}</span></div><div class="row-type">${type}</div><div class="row-icon ${red?'red':''}">${ico}</div></div>`
+ }).join('');
+ document.getElementById('recentList').innerHTML=html||'<div class="history-item">עדיין אין מדידות</div>';
+}
+function history(){
+ let items=[...data.sugar.map(x=>({...x,k:'sugar'})),...data.bp.map(x=>({...x,k:'bp'})),...data.weight.map(x=>({...x,k:'weight'})),...data.sport.map(x=>({...x,k:'sport'})),...data.a1c.map(x=>({...x,k:'a1c'}))]
+ .sort((a,b)=>(b.date+b.time).localeCompare(a.date+a.time));
+ document.getElementById('historyList').innerHTML=items.map(x=>{
+  let txt='';
+  if(x.k==='sugar')txt=`💧 סוכר: <b>${x.value}</b> - ${x.context}`;
+  if(x.k==='bp')txt=`❤️ לחץ דם: <b>${x.sys}/${x.dia}</b>${x.pulse?' דופק '+x.pulse:''}`;
+  if(x.k==='weight')txt=`⚖️ משקל: <b>${x.value}</b> ק״ג`;
+  if(x.k==='sport')txt=`🏃 ${x.type}: <b>${x.minutes}</b> דקות`;
+  if(x.k==='a1c')txt=`🩸 HbA1c: <b>${x.value}%</b>`;
+  return `<div class="history-item"><div>${txt}<br><span style="color:#50627d;font-size:.86rem">${x.date} ${x.time}</span></div><button class="delete-btn" onclick="del('${x.k}','${x.id}')">מחק</button></div>`
+ }).join('')||'<div class="history-item">עדיין אין מדידות</div>';
+}
+function del(k,id){let map={sugar:'sugar',bp:'bp',weight:'weight',sport:'sport',a1c:'a1c'};data[map[k]]=data[map[k]].filter(x=>x.id!==id);save()}
+function range(){let e=document.getElementById('rangeSelect');return e?e.value:'30'}
+function inRange(x){let r=range();if(r==='all')return true;let d=new Date();d.setDate(d.getDate()-Number(r)+1);d.setHours(0,0,0,0);return new Date(x.date+'T00:00:00')>=d}
+function byDay(arr,fn){let m={};arr.filter(inRange).forEach(x=>{(m[x.date]=m[x.date]||[]).push(x)});return Object.keys(m).sort().map(d=>({label:d.slice(5),value:avg(m[d],fn)}))}
+function sportDays(){let m={},types=new Set();data.sport.filter(inRange).forEach(x=>{types.add(x.type);m[x.date]=m[x.date]||{};m[x.date][x.type]=(m[x.date][x.type]||0)+x.minutes});return{dates:Object.keys(m).sort(),types:[...types],m}}
+function drawAll(){
+ drawSimple('sugarChart',byDay(data.sugar,x=>x.value),'#004aad');drawSimple('weightChart',byDay(data.weight,x=>x.value),'#004aad');drawSimple('a1cChart',byDay(data.a1c,x=>x.value),'#ef3340');
+ drawMulti('bpChart',[{data:byDay(data.bp,x=>x.sys),c:'#ef3340'},{data:byDay(data.bp,x=>x.dia),c:'#004aad'},{data:byDay(data.bp.filter(x=>x.pulse),x=>x.pulse),c:'#ff9f1c'}]);
+ drawSport();drawCombined();drawMini();
+}
+function canvasBase(id){let c=document.getElementById(id);if(!c)return null;let ctx=c.getContext('2d');ctx.clearRect(0,0,c.width,c.height);ctx.font='18px system-ui';ctx.fillStyle='#50627d';return{c,ctx}}
+function axes(ctx,c,labels){let p=58,w=c.width-p*2,h=c.height-p*2;ctx.strokeStyle='#d8e4f3';ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(p,p);ctx.lineTo(p,p+h);ctx.lineTo(p+w,p+h);ctx.stroke();labels.forEach((l,i)=>{if(labels.length>7&&i%Math.ceil(labels.length/6)!==0&&i!==labels.length-1)return;let x=labels.length===1?p+w/2:p+w/(labels.length-1)*i;ctx.font='16px system-ui';ctx.fillStyle='#08265a';ctx.fillText(l,x-18,p+h+24)})}
+function scale(vals){let min=Math.min(...vals),max=Math.max(...vals);if(min===max){min-=1;max+=1}let pad=(max-min)*.12;return{min:min-pad,max:max+pad}}
+function pos(c,pts,sc,i){let p=58,w=c.width-p*2,h=c.height-p*2;let x=pts.length===1?p+w/2:p+w/(pts.length-1)*i;let y=p+h-(pts[i].value-sc.min)/(sc.max-sc.min)*h;return{x,y}}
+function drawSimple(id,pts,color){let o=canvasBase(id);if(!o)return;let{c,ctx}=o;if(!pts.length){ctx.fillText('אין עדיין נתונים',40,150);return}axes(ctx,c,pts.map(p=>p.label));let sc=scale(pts.map(p=>p.value));let mode=document.getElementById('chartMode')?.value||'line';if(mode==='bars'){drawBars(ctx,c,pts,sc,color)}else{drawLine(ctx,c,pts,sc,color)}}
+function drawLine(ctx,c,pts,sc,color){ctx.strokeStyle=color;ctx.fillStyle=color;ctx.lineWidth=4;ctx.beginPath();pts.forEach((p,i)=>{let q=pos(c,pts,sc,i);i?ctx.lineTo(q.x,q.y):ctx.moveTo(q.x,q.y)});ctx.stroke();pts.forEach((p,i)=>{let q=pos(c,pts,sc,i);ctx.beginPath();ctx.arc(q.x,q.y,5.5,0,7);ctx.fill();if(i===pts.length-1||pts.length<8)ctx.font='18px system-ui';ctx.fillText(Math.round(p.value*10)/10,q.x-16,q.y-14)})}
+function drawBars(ctx,c,pts,sc,color){let p=58,w=c.width-p*2,h=c.height-p*2,bw=Math.max(12,Math.min(44,w/(pts.length*1.8)));ctx.fillStyle=color;pts.forEach((pt,i)=>{let q=pos(c,pts,sc,i),base=p+h;ctx.fillRect(q.x-bw/2,q.y,bw,base-q.y);ctx.fillText(Math.round(pt.value*10)/10,q.x-12,q.y-8)})}
+function drawMulti(id,series){let o=canvasBase(id);if(!o)return;let{c,ctx}=o;let all=series.flatMap(s=>s.data.map(p=>p.value));if(!all.length){ctx.fillText('אין עדיין נתונים',40,150);return}let labels=[...new Set(series.flatMap(s=>s.data.map(p=>p.label)))].sort();axes(ctx,c,labels);let sc=scale(all);series.forEach(s=>drawLine(ctx,c,s.data,sc,s.c))}
+function drawSport(){let o=canvasBase('sportChart');if(!o)return;let{c,ctx}=o,s=sportDays();if(!s.dates.length){ctx.fillText('אין עדיין נתונים',40,150);return}let totals=s.dates.map(d=>Object.values(s.m[d]).reduce((a,b)=>a+b,0));axes(ctx,c,s.dates.map(d=>d.slice(5)));let p=58,w=c.width-p*2,h=c.height-p*2,bw=Math.max(18,Math.min(46,w/(s.dates.length*1.8))),max=Math.max(...totals)*1.12;s.dates.forEach((d,i)=>{let x=s.dates.length===1?p+w/2:p+w/(s.dates.length-1)*i,y=p+h;s.types.forEach(t=>{let v=s.m[d][t]||0;if(!v)return;let bh=v/max*h;ctx.fillStyle=sportColors[t]||'#50627d';ctx.fillRect(x-bw/2,y-bh,bw,bh);y-=bh});ctx.fillStyle='#08265a';ctx.fillText(totals[i],x-8,y-8)});document.getElementById('sportLegend').innerHTML=s.types.map(t=>`<span><span class="dot" style="background:${sportColors[t]||'#50627d'}"></span>${t}</span>`).join('')}
+function drawCombined(){let series=[{name:'סוכר',data:byDay(data.sugar,x=>x.value),c:'#004aad'},{name:'לחץ דם',data:byDay(data.bp,x=>x.sys),c:'#ef3340'},{name:'משקל',data:byDay(data.weight,x=>x.value),c:'#0066ff'},{name:'ספורט',data:Object.entries(sportDays().m).sort().map(([d,o])=>({label:d.slice(5),value:Object.values(o).reduce((a,b)=>a+b,0)})),c:'#ff9f1c'},{name:'HbA1c',data:byDay(data.a1c,x=>x.value),c:'#d62828'}];let o=canvasBase('combinedChart');if(!o)return;let{c,ctx}=o;if(series.every(s=>!s.data.length)){ctx.fillText('אין עדיין נתונים',40,150);return}let labels=[...new Set(series.flatMap(s=>s.data.map(p=>p.label)))].sort();axes(ctx,c,labels);series.forEach(s=>{let vals=s.data.map(p=>p.value);if(!vals.length)return;let mn=Math.min(...vals),mx=Math.max(...vals);let norm=s.data.map(p=>({label:p.label,value:mx===mn?50:(p.value-mn)/(mx-mn)*100}));drawLine(ctx,c,norm,{min:0,max:100},s.c)});document.getElementById('combinedLegend').innerHTML=series.map(s=>`<span><span class="dot" style="background:${s.c}"></span>${s.name}</span>`).join('')}
+function drawMini(){drawMiniLine('miniSugar',byDay(data.sugar,x=>x.value),'#004aad');drawMiniLine('miniBP',byDay(data.bp,x=>x.sys),'#ef3340');drawMiniLine('miniWeight',byDay(data.weight,x=>x.value),'#004aad');drawMiniLine('miniA1c',byDay(data.a1c,x=>x.value),'#ef3340');let sd=Object.entries(sportDays().m).sort().map(([d,o])=>({label:d.slice(5),value:Object.values(o).reduce((a,b)=>a+b,0)}));drawMiniBars('miniSport',sd,'#ef3340')}
+function drawMiniLine(id,pts,color){let c=document.getElementById(id);if(!c)return;let ctx=c.getContext('2d');ctx.clearRect(0,0,c.width,c.height);if(!pts.length)return;let sc=scale(pts.map(p=>p.value));ctx.strokeStyle=color;ctx.lineWidth=4;ctx.beginPath();pts.forEach((p,i)=>{let x=12+(c.width-24)/(pts.length-1||1)*i,y=12+(c.height-24)-(p.value-sc.min)/(sc.max-sc.min)*(c.height-24);i?ctx.lineTo(x,y):ctx.moveTo(x,y)});ctx.stroke()}
+function drawMiniBars(id,pts,color){let c=document.getElementById(id);if(!c)return;let ctx=c.getContext('2d');ctx.clearRect(0,0,c.width,c.height);if(!pts.length)return;let max=Math.max(...pts.map(p=>p.value))||1,bw=(c.width-24)/(pts.length*1.6);ctx.fillStyle=color;pts.forEach((p,i)=>{let x=14+(c.width-28)/(pts.length-1||1)*i,h=p.value/max*(c.height-20);ctx.fillRect(x-bw/2,c.height-10-h,bw,h)})}
+function exportData(){
+ let rows=[];
+ data.sugar.forEach(x=>rows.push(['סוכר',x.date,x.time,x.value,'mg/dL',x.context||'',x.note||'']));
+ data.bp.forEach(x=>rows.push(['לחץ דם',x.date,x.time,(x.sys||'')+'/'+(x.dia||''),'mmHg',x.pulse?'דופק: '+x.pulse:'',x.note||'']));
+ data.weight.forEach(x=>rows.push(['משקל',x.date,x.time,x.value,'ק״ג','',x.note||'']));
+ data.sport.forEach(x=>rows.push(['פעילות גופנית',x.date,x.time,x.minutes,'דקות',x.type||'',x.note||'']));
+ if(data.a1c){
+   data.a1c.forEach(x=>rows.push(['HbA1c',x.date,x.time,x.value,'%','',x.note||'']));
+ }
+
+ rows.sort((a,b)=>(b[1]+b[2]).localeCompare(a[1]+a[2]));
+
+ const header=['סוג מדידה','תאריך','שעה','ערך','יחידה','פירוט נוסף','הערות'];
+ const csvRows=[header,...rows];
+
+ function csvCell(value){
+   value = String(value ?? '');
+   value = value.replace(/"/g,'""');
+   return '"' + value + '"';
+ }
+
+ const csv = '\ufeff' + csvRows.map(row => row.map(csvCell).join(',')).join('\r\n');
+ const blob = new Blob([csv], {type:'text/csv;charset=utf-8;'});
+ const url = URL.createObjectURL(blob);
+ const a = document.createElement('a');
+ a.href = url;
+ a.download = 'יומן_בריאות_אישי_נתונים.csv';
+ document.body.appendChild(a);
+ a.click();
+ document.body.removeChild(a);
+ URL.revokeObjectURL(url);
+}
+function clearAll(){if(confirm('למחוק את כל הנתונים?')){data={sugar:[],bp:[],weight:[],sport:[],a1c:[]};save()}}
+defaults();render();
+</script>
+</body>
+</html>
